@@ -337,7 +337,7 @@ final class LyricsPanel: NSPanel {
         backgroundColor = .clear
         hasShadow = false
         // Toujours au-dessus de la pilule (et de son ombre).
-        level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
+        level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         hidesOnDeactivate = false
         ignoresMouseEvents = true

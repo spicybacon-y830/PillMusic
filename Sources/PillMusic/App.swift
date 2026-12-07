@@ -220,7 +220,9 @@ final class PillPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
-        level = .floating
+        // Niveau de la barre des menus : au-dessus des apps en plein écran (chacune a son propre bureau),
+        // où le niveau « floating » restait caché derrière.
+        level = .statusBar
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         hidesOnDeactivate = false
         isMovable = false
@@ -360,6 +362,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                object: nil, queue: .main) { [weak self] _ in self?.rescueIfOffscreen() }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.screensDidWakeNotification,
                                                           object: nil, queue: .main) { [weak self] _ in self?.rescueIfOffscreen() }
+        // Changement de bureau (ou d'app en plein écran) : la pilule repasse au premier plan sur le nouveau bureau.
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification,
+                                                          object: nil, queue: .main) { [weak self] _ in self?.bringToFront() }
 
         // Première ouverture depuis Applications : active l'ouverture au démarrage (désactivable au clic droit).
         let d = UserDefaults.standard
@@ -528,6 +533,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let vf = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
         return CGPoint(x: vf.midX, y: vf.maxY - Design.height * settings.size.scale / 2 - 16)
+    }
+
+    private func bringToFront() {
+        if panel.isVisible { panel.orderFrontRegardless() }
+        if lyricsPanel?.isVisible == true { lyricsPanel?.orderFrontRegardless() }
     }
 
     private func rescueIfOffscreen() {
